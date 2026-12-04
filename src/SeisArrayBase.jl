@@ -13,7 +13,7 @@ module SeisArrayBase
     export windowing, window_start, circdiff
 
     include("array_geometry.jl")
-    export offset_matrices
+    export offset_matrices, array_aperture, array_rmax
 
     include("filter.jl")
     export filter!

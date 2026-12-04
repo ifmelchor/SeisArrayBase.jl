@@ -1,10 +1,27 @@
 # grid_interpolation.jl
 # functions: interpolate_grids, get_slowness_coord, get_delays
 
+# número de pasos por lado (al menos 1); la tolerancia evita que 0.3/0.1 = 2.999… pierda un paso
+_nsteps(smax::T, ds::T) where {T<:AbstractFloat} = max(1, floor(Int, smax / ds + sqrt(eps(T))))
+
+# grilla simétrica de 2m+1 puntos en [-smax, smax]: incluye 0 y ±smax, paso efectivo smax/m ≥ ds
+_sym_grid(smax::T, ds::T) where {T<:AbstractFloat} = (m = _nsteps(smax, ds); range(-smax, smax, length=2m+1))
+
+"""
+    slowness_grids(slowmax, slowint_c, slowfw, slowint_f) -> (s_grid_c, rfine, s_grid)
+
+Grillas simétricas de `2m+1` puntos en `[-slowmax, slowmax]` (incluyen 0 y ±slowmax).
+El paso efectivo es `slowmax/m ≥` el pedido, por lo que la grilla queda determinada
+por `slowmax` y su longitud: `range(-slowmax, slowmax, length=n)`.
+`rfine` (offsets del refinamiento) usa el mismo paso efectivo que `s_grid`.
+"""
 function slowness_grids(slowmax::T, slowint_c::T, slowfw::T, slowint_f::T) where {T<:AbstractFloat}
-    s_grid_c = -slowmax:slowint_c:slowmax
-    rfine    = -slowfw:slowint_f:slowfw
-    s_grid   = -slowmax:slowint_f:slowmax
+    s_grid_c = _sym_grid(slowmax, slowint_c)
+    s_grid   = _sym_grid(slowmax, slowint_f)
+
+    h     = step(s_grid)
+    mf    = _nsteps(slowfw, h)
+    rfine = range(-mf * h, mf * h, length=2mf+1)
 
     return s_grid_c, rfine, s_grid
 end

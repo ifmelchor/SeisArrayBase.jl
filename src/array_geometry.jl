@@ -1,6 +1,5 @@
 # geometry
 
-
 function offset_matrices(S::SeisArray2D)
     offset_matrices(S.xcoord, S.ycoord)
 end
@@ -58,4 +57,27 @@ function offset_matrices(x_coords::AbstractVector{T}, y_coords::AbstractVector{T
     end
 
     return mdx, mdy, mdz, mdist
+end
+
+"""
+    array_aperture(S) / array_aperture(x, y[, z])
+
+Apertura del array: distancia máxima entre dos estaciones (unidades de las coordenadas).
+"""
+array_aperture(S::SeisArray2D) = array_aperture(S.xcoord, S.ycoord)
+array_aperture(S::SeisArray3D) = array_aperture(S.xcoord, S.ycoord, S.zcoord)
+array_aperture(coords::AbstractVector{T}...) where {T<:AbstractFloat} = maximum(last(offset_matrices(coords...)))
+
+
+"""
+    array_rmax(S) / array_rmax(x, y[, z])
+
+Distancia máxima de una estación al centroide del array (unidades de las coordenadas).
+"""
+array_rmax(S::SeisArray2D) = array_rmax(S.xcoord, S.ycoord)
+array_rmax(S::SeisArray3D) = array_rmax(S.xcoord, S.ycoord, S.zcoord)
+
+function array_rmax(coords::AbstractVector{T}...) where {T<:AbstractFloat}
+    refs = map(mean, coords)
+    return maximum(sqrt(sum(abs2(c[i] - r) for (c, r) in zip(coords, refs))) for i in eachindex(first(coords)))
 end
